@@ -222,7 +222,9 @@ const starStr=n=>[0,1,2].map(i=>i<n?"★":`<span class="off">★</span>`).join("
 const topicsOf=l=>(window.LEVELS[l]||[]);
 const findTopic=(l,id)=>topicsOf(l).find(x=>x.id===id);
 const skey=(l,id)=>l+":"+id;
-const practiceModes=tp=>MODES[tp.kind].slice(1).map(m=>m[0]);
+const spellable=tp=>tp.items.filter(x=>!/[^a-z]/i.test(x[0]));
+const modesOf=tp=>tp.kind==="w"&&spellable(tp).length<4?MODES.w.map(m=>m[0]==="spell"?["meaning","💡","#DDF6EA"]:m):MODES[tp.kind];
+const practiceModes=tp=>modesOf(tp).slice(1).map(m=>m[0]);
 const topicStars=(l,tp)=>practiceModes(tp).reduce((a,m)=>a+((S.stars[skey(l,tp.id)]||{})[m]||0),0);
 const hasPics=tp=>tp.items.every(x=>x[3]);
 const lvlCount=l=>{const tp=topicsOf(l),c=k=>tp.filter(x=>x.kind===k).reduce((a,x)=>a+x.items.length,0);return `${c("w")} ${t("words")} · ${c("p")} ${t("phrases")}`};
@@ -297,7 +299,7 @@ function pickLevel(){
 function topic(L,id){const tp=findTopic(L,id);if(!tp)return go("#");
  const st=S.stars[skey(L,id)]||{};
  app.innerHTML=`<div class="fade"><div class="head"><button class="back" onclick="go('#')">←</button><h2>${tp.ic} ${tp.n[S.lang]}</h2><div class="chip">${L}</div></div>
- <div class="modes">${MODES[tp.kind].map(([m,ic,bg])=>`<button class="mode" onclick="go('#${m}/${L}/${id}')"><div class="mi" style="background:${bg}">${ic}</div>
+ <div class="modes">${modesOf(tp).map(([m,ic,bg])=>`<button class="mode" onclick="go('#${m}/${L}/${id}')"><div class="mi" style="background:${bg}">${ic}</div>
  <div class="mt"><b>${t(m)}</b><span>${t(m+"D")}</span></div>${m==="learn"?(S.learned[skey(L,id)]?'<span style="font-size:22px">✅</span>':""):`<span class="stars">${starStr(st[m]||0)}</span>`}</button>`).join("")}</div></div>`}
 
 /* ---------- O'rganish (kartochkalar) ---------- */
@@ -312,7 +314,7 @@ function learn(L,id){const tp=findTopic(L,id);if(!tp)return go("#");let i=0;
   $("#sp").onclick=()=>say(w[0]);say(w[0]);
   $("#pv").onclick=()=>{i--;draw()};
   if($("#nx"))$("#nx").onclick=()=>{i++;draw()};
-  if($("#dn"))$("#dn").onclick=()=>{S.learned[skey(L,id)]=1;save();go("#"+MODES[tp.kind][1][0]+"/"+L+"/"+id)}};
+  if($("#dn"))$("#dn").onclick=()=>{S.learned[skey(L,id)]=1;save();go("#"+modesOf(tp)[1][0]+"/"+L+"/"+id)}};
  draw()}
 
 /* ---------- Mashqlar ---------- */
