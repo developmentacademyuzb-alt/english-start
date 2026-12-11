@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>English Start — Development Academy</title>
 <link rel="icon" href="img/logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="English Start">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 @font-face{font-family:Fredoka;src:url(fonts/Fredoka-Bold.ttf);font-weight:700}
 @font-face{font-family:Nunito;src:url(fonts/Nunito-Regular.ttf);font-weight:400}
@@ -114,6 +118,11 @@ h1,h2{font-family:Fredoka,Nunito,sans-serif;margin:0}
 .name input{width:100%;font:inherit;font-size:20px;padding:14px;border-radius:14px;border:2px solid var(--line);margin:14px 0;text-align:center;color:var(--n);outline:none}
 .name input:focus{border-color:var(--y)}
 .footer{text-align:center;font-size:12px;color:var(--muted);padding:22px 0 6px}
+.inst{display:flex;align-items:center;gap:12px;width:100%;background:var(--n);color:#fff;border-radius:18px;padding:12px 16px;margin:-6px 0 18px;text-align:left;border-bottom:4px solid #0E0C30}
+.inst img{width:40px;height:40px;border-radius:10px}.inst b{flex:1;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(30,27,75,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.modal .box{background:#fff;border-radius:24px 24px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom));max-width:560px;width:100%;text-align:center}
+.modal p{font-size:17px;line-height:1.45;margin:10px 0 18px}
 canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 .fade{animation:fi .25s ease}
 @keyframes fi{from{opacity:0;transform:translateY(8px)}}
@@ -134,6 +143,7 @@ qChoose:"Bu inglizcha qanday?",qListen:"Eshiting va to’g’ri rasmni tanlang",
 good:["Barakalla!","Zo’r!","Juda yaxshi!","Ofarin!"],bad:"Xato bo’ldi",right:"To’g’ri javob:",next:"Davom etish",check:"Tekshirish",clear:"Tozalash",
 listenBtn:"Tinglash",practice:"Mashqqa o’tish",prev:"Oldingi",nextW:"Keyingi",
 resTitle:["Harakat qiling!","Yaxshi!","Ajoyib!"],correct:"To’g’ri",xp:"ball",again:"Qaytadan",toTopic:"Mavzuga qaytish",home:"Bosh sahifa",
+install:"Ilovani telefonga o’rnatish",iosHint:"Pastdagi «Ulashish» ⬆️ tugmasini bosing, so’ng «Ekranga qo’shish» («На экран Домой») ni tanlang.",gotIt:"Tushunarli",
 phone:"Development Academy · Qorako’l · +998 33 224 22 42",tap:"Bosing — eshitasiz"},
 ru:{sub:"Учим английский с нуля!",hi:"Привет",askName:"Как тебя зовут?",namePh:"Напиши своё имя",start:"Начать",topics:"Темы",words:"слов",
 learn:"Учить",learnD:"Знакомство со словами",choose:"Найди слово",chooseD:"Выбери слово к картинке",listen:"Слушай и найди",listenD:"Послушай и выбери картинку",spell:"Собери слово",spellD:"Составь слово из букв",
@@ -141,6 +151,7 @@ qChoose:"Как это по-английски?",qListen:"Послушай и в
 good:["Молодец!","Отлично!","Супер!","Так держать!"],bad:"Ошибка",right:"Правильный ответ:",next:"Дальше",check:"Проверить",clear:"Стереть",
 listenBtn:"Слушать",practice:"К упражнениям",prev:"Назад",nextW:"Дальше",
 resTitle:["Попробуй ещё!","Хорошо!","Отлично!"],correct:"Верно",xp:"очков",again:"Ещё раз",toTopic:"К теме",home:"Главная",
+install:"Установить приложение",iosHint:"Нажмите «Поделиться» ⬆️ внизу, затем выберите «На экран «Домой»».",gotIt:"Понятно",
 phone:"Development Academy · Каракуль · +998 33 224 22 42",tap:"Нажми — услышишь"},
 en:{sub:"Learn English from zero!",hi:"Hello",askName:"What’s your name?",namePh:"Type your name",start:"Start",topics:"Topics",words:"words",
 learn:"Learn",learnD:"Meet the new words",choose:"Find the word",chooseD:"Pick the word for the picture",listen:"Listen & find",listenD:"Listen and pick the picture",spell:"Spell it",spellD:"Build the word from letters",
@@ -148,6 +159,7 @@ qChoose:"What is this in English?",qListen:"Listen and pick the right picture",q
 good:["Great job!","Awesome!","Well done!","Perfect!"],bad:"Not quite",right:"Correct answer:",next:"Continue",check:"Check",clear:"Clear",
 listenBtn:"Listen",practice:"Practice",prev:"Back",nextW:"Next",
 resTitle:["Keep trying!","Good!","Excellent!"],correct:"Correct",xp:"XP",again:"Play again",toTopic:"Back to topic",home:"Home",
+install:"Install the app",iosHint:"Tap Share ⬆️ at the bottom, then choose “Add to Home Screen”.",gotIt:"Got it",
 phone:"Development Academy · Karakul · +998 33 224 22 42",tap:"Tap to listen"}};
 
 /* ---------- Mavzular: [inglizcha, rasm, o'zbekcha, ruscha] ---------- */
@@ -215,7 +227,7 @@ function home(){
  if(!S.name)return askName();
  app.innerHTML=topBar()+`<div class="fade">
  <div class="hero"><div class="big">👋</div><div><h1>${t("hi")}, ${esc(S.name)}!</h1><p>${t("sub")}</p></div></div>
- <h2 class="sec">${t("topics")}</h2>
+ ${installBtn()}<h2 class="sec">${t("topics")}</h2>
  <div class="grid">${TOPICS.map(tp=>{const st=topicStars(tp.id),pct=Math.round(st/9*100);
   return `<button class="card" onclick="go('#t/${tp.id}')"><div class="ic">${tp.ic}</div><div class="nm">${tp.n[S.lang]}</div>
   <div class="bar"><i style="width:${pct}%"></i></div><div class="meta"><span>${tp.w.length} ${t("words")}</span><span class="stars">${st}/9 ★</span></div></button>`}).join("")}</div>
@@ -300,6 +312,21 @@ function quiz(mode,id){const tp=TOPICS.find(x=>x.id===id);
   <button class="btn sec2" onclick="go('#')">${t("home")}</button></div>`};
  draw()}
 function fbClose(){$("#fb").className="fb"}
+
+/* ---------- Ilova sifatida o'rnatish ---------- */
+let installEvt=null;
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(!location.hash||location.hash==="#")home()});
+addEventListener("appinstalled",()=>{installEvt=null;home()});
+function installBtn(){if(standalone()||!(installEvt||isIOS))return "";
+ return `<button class="inst" onclick="doInstall()"><img src="img/icon-192.png" alt=""><b>${t("install")}</b><span style="font-size:22px">📲</span></button>`}
+async function doInstall(){
+ if(installEvt){installEvt.prompt();await installEvt.userChoice;installEvt=null;home();return}
+ const m=document.createElement("div");m.className="modal";
+ m.innerHTML=`<div class="box"><img src="img/icon-180.png" style="width:72px;border-radius:16px"><p>${t("iosHint")}</p><button class="btn">${t("gotIt")}</button></div>`;
+ m.onclick=()=>m.remove();document.body.appendChild(m)}
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 /* ---------- Marshrutlash ---------- */
 function go(h){if(location.hash===h)route();else location.hash=h}
