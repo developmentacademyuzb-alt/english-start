@@ -304,7 +304,7 @@ function topic(L,id){const tp=findTopic(L,id);if(!tp)return go("#");
 function learn(L,id){const tp=findTopic(L,id);if(!tp)return go("#");let i=0;
  const draw=()=>{const w=tp.items[i],isP=tp.kind==="p";
   app.innerHTML=`<div class="fade"><div class="head"><button class="back" onclick="go('#t/${L}/${id}')">←</button><div class="bar"><i style="width:${(i+1)/tp.items.length*100}%"></i></div><div class="chip">${i+1}/${tp.items.length}</div></div>
-  <div class="learn">${w[3]?`<div class="pic">${pic(w[3])}</div>`:isP?`<div class="pic" style="font-size:72px">${tp.ic}</div>`:""}<div class="w ${isP||w[0].length>12?"long":""}">${esc(w[0])}</div><div class="tr">${esc(trq(w))}</div>
+  <div class="learn">${w[3]?`<div class="pic">${pic(w[3])}</div>`:`<div class="pic" style="font-size:72px">${tp.ic}</div>`}<div class="w ${isP||w[0].length>12?"long":""}">${esc(w[0])}</div><div class="tr">${esc(trq(w))}</div>
   <button class="sp" id="sp">🔊 ${t("listenBtn")}</button></div>
   ${tp.items.length<=12?`<div class="dots">${tp.items.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>`:""}
   <div class="foot row"><button class="btn sec2" id="pv" ${i===0?"disabled":""}>${t("prev")}</button>
