@@ -127,83 +127,120 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 .fade{animation:fi .25s ease}
 @keyframes fi{from{opacity:0;transform:translateY(8px)}}
 @media (min-width:480px){.grid{grid-template-columns:repeat(3,1fr)}}
+.lvhead{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px}
+.lvhead small{color:var(--muted);font-size:13px}
+.lvls{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 6px;scrollbar-width:none}
+.lvls::-webkit-scrollbar{display:none}
+.lv{flex:1;min-width:0;padding:9px 0;text-align:center;border-radius:14px;background:#fff;border:2px solid var(--line);border-bottom-width:4px;font-weight:800;font-size:16px}
+.lv.on{background:var(--r);color:#fff;border-color:#B52220}
+.testb{width:100%;background:#fff;border:2px dashed var(--r);color:var(--r);border-radius:16px;padding:12px;font-weight:800;font-size:15px;margin:0 0 18px}
+.soon{background:#fff;border:2px dashed var(--line);border-radius:20px;padding:26px 18px;text-align:center;color:var(--muted);font-size:17px;line-height:1.4}
+.lvcards{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.lvc{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:12px 14px;text-align:left}
+.lvc:active{transform:translateY(3px);border-bottom-width:2px}
+.lvc .bd{width:52px;height:52px;border-radius:14px;background:var(--y);display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:20px;flex:none}
+.lvc b{display:block;font-size:17px}.lvc span{font-size:13px;color:var(--muted)}
+.phr{font-weight:800;font-size:26px;line-height:1.25;text-align:center;margin:6px 0 10px}
+.mini{display:flex;justify-content:center;margin-bottom:16px}
+.mini button{background:var(--y);border-radius:999px;padding:8px 18px;font-weight:800;border-bottom:4px solid #D9A900}
+.opt.txt{font-size:16px;padding:14px 10px;line-height:1.25}
+.opts.one{grid-template-columns:1fr}
+.ans{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;border-bottom:2px solid var(--line);padding:8px 0 12px;margin-bottom:16px;align-content:flex-start}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chipw{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:8px 12px;font-size:18px;font-weight:800}
+.chipw.used{visibility:hidden}
+.learn .w.long{font-family:Nunito,sans-serif;font-weight:800;font-size:28px;line-height:1.25}
+.testq{font-size:22px;font-weight:800;text-align:center;background:#fff;border:2px solid var(--line);border-radius:20px;padding:22px 14px;margin-bottom:16px;line-height:1.35}
+.big-lv{font-family:Fredoka,sans-serif;font-size:84px;color:var(--r);line-height:1;margin:14px 0 4px}
 </style>
 </head>
 <body>
 <div class="app" id="app"></div>
 <div class="fb" id="fb"><div class="in"><h3 id="fbH"></h3><p id="fbP"></p><button class="btn" id="fbB"></button></div></div>
 <canvas id="cf"></canvas>
+<script src="data.js"></script>
 <script>
 "use strict";
 /* ---------- Matnlar (UZ / RU / EN) ---------- */
 const T={
-uz:{sub:"Ingliz tilini noldan o’rganamiz!",hi:"Salom",askName:"Ismingiz nima?",namePh:"Ismingizni yozing",start:"Boshlash",topics:"Mavzular",words:"so’z",
-learn:"O’rganish",learnD:"So’zlar bilan tanishing",choose:"So’zni top",chooseD:"Rasmga mos so’zni tanlang",listen:"Eshit va top",listenD:"Eshiting va rasmni tanlang",spell:"Harflab yig’",spellD:"Harflardan so’z tuzing",
-qChoose:"Bu inglizcha qanday?",qListen:"Eshiting va to’g’ri rasmni tanlang",qSpell:"Harflardan so’zni yig’ing",
+uz:{sub:"Ingliz tilini o’rganamiz!",hi:"Salom",askName:"Ismingiz nima?",namePh:"Ismingizni yozing",start:"Boshlash",words:"so’z",phrases:"gap",
+secW:"📚 So’zlar",secP:"💬 Hayotiy so’zlashuv",level:"Daraja",pickLevel:"Darajangizni tanlang",pickSub:"Keyin istalgan vaqtda o’zgartirish mumkin",
+testBtn:"🎯 Darajamni aniqlash (test)",testQ:"To’g’ri variantni tanlang",testRes:"Sizning darajangiz",startLvl:"Shu darajadan boshlash",
+soon:"Bu daraja tayyorlanmoqda — tez kunda! 🚀",
+learn:"O’rganish",learnD:"Yangi so’z va gaplar bilan tanishing",choose:"So’zni top",chooseD:"Mos inglizcha so’zni tanlang",listen:"Eshit va top",listenD:"Eshiting va to’g’risini tanlang",spell:"Harflab yig’",spellD:"Harflardan so’z tuzing",
+meaning:"Ma’nosini top",meaningD:"Gapni eshiting va tarjimasini tanlang",build:"Gap tuz",buildD:"So’zlardan to’g’ri gap yig’ing",
+qChoose:"Bu inglizcha qanday?",qListen:"Eshiting va to’g’risini tanlang",qSpell:"Harflardan so’zni yig’ing",qMeaning:"Bu gap nimani anglatadi?",qBuild:"So’zlarni to’g’ri tartibda joylang",
 good:["Barakalla!","Zo’r!","Juda yaxshi!","Ofarin!"],bad:"Xato bo’ldi",right:"To’g’ri javob:",next:"Davom etish",check:"Tekshirish",clear:"Tozalash",
 listenBtn:"Tinglash",practice:"Mashqqa o’tish",prev:"Oldingi",nextW:"Keyingi",
 resTitle:["Harakat qiling!","Yaxshi!","Ajoyib!"],correct:"To’g’ri",xp:"ball",again:"Qaytadan",toTopic:"Mavzuga qaytish",home:"Bosh sahifa",
 install:"Ilovani telefonga o’rnatish",iosHint:"Pastdagi «Ulashish» ⬆️ tugmasini bosing, so’ng «Ekranga qo’shish» («На экран Домой») ni tanlang.",gotIt:"Tushunarli",
 phone:"Development Academy · +998 33 224 22 42",tap:"Bosing — eshitasiz"},
-ru:{sub:"Учим английский с нуля!",hi:"Привет",askName:"Как тебя зовут?",namePh:"Напиши своё имя",start:"Начать",topics:"Темы",words:"слов",
-learn:"Учить",learnD:"Знакомство со словами",choose:"Найди слово",chooseD:"Выбери слово к картинке",listen:"Слушай и найди",listenD:"Послушай и выбери картинку",spell:"Собери слово",spellD:"Составь слово из букв",
-qChoose:"Как это по-английски?",qListen:"Послушай и выбери картинку",qSpell:"Собери слово из букв",
+ru:{sub:"Учим английский!",hi:"Привет",askName:"Как тебя зовут?",namePh:"Напиши своё имя",start:"Начать",words:"слов",phrases:"фраз",
+secW:"📚 Слова",secP:"💬 Разговорные фразы",level:"Уровень",pickLevel:"Выберите свой уровень",pickSub:"Его можно поменять в любое время",
+testBtn:"🎯 Определить мой уровень (тест)",testQ:"Выберите правильный вариант",testRes:"Ваш уровень",startLvl:"Начать с этого уровня",
+soon:"Этот уровень готовится — скоро! 🚀",
+learn:"Учить",learnD:"Новые слова и фразы",choose:"Найди слово",chooseD:"Выбери английское слово",listen:"Слушай и найди",listenD:"Послушай и выбери правильный ответ",spell:"Собери слово",spellD:"Составь слово из букв",
+meaning:"Найди перевод",meaningD:"Послушай фразу и выбери перевод",build:"Составь фразу",buildD:"Собери фразу из слов",
+qChoose:"Как это по-английски?",qListen:"Послушай и выбери правильный ответ",qSpell:"Собери слово из букв",qMeaning:"Что означает эта фраза?",qBuild:"Расставь слова по порядку",
 good:["Молодец!","Отлично!","Супер!","Так держать!"],bad:"Ошибка",right:"Правильный ответ:",next:"Дальше",check:"Проверить",clear:"Стереть",
 listenBtn:"Слушать",practice:"К упражнениям",prev:"Назад",nextW:"Дальше",
 resTitle:["Попробуй ещё!","Хорошо!","Отлично!"],correct:"Верно",xp:"очков",again:"Ещё раз",toTopic:"К теме",home:"Главная",
 install:"Установить приложение",iosHint:"Нажмите «Поделиться» ⬆️ внизу, затем выберите «На экран «Домой»».",gotIt:"Понятно",
 phone:"Development Academy · +998 33 224 22 42",tap:"Нажми — услышишь"},
-en:{sub:"Learn English from zero!",hi:"Hello",askName:"What’s your name?",namePh:"Type your name",start:"Start",topics:"Topics",words:"words",
-learn:"Learn",learnD:"Meet the new words",choose:"Find the word",chooseD:"Pick the word for the picture",listen:"Listen & find",listenD:"Listen and pick the picture",spell:"Spell it",spellD:"Build the word from letters",
-qChoose:"What is this in English?",qListen:"Listen and pick the right picture",qSpell:"Build the word",
+en:{sub:"Let’s learn English!",hi:"Hello",askName:"What’s your name?",namePh:"Type your name",start:"Start",words:"words",phrases:"phrases",
+secW:"📚 Words",secP:"💬 Everyday phrases",level:"Level",pickLevel:"Choose your level",pickSub:"You can change it any time",
+testBtn:"🎯 Find my level (test)",testQ:"Choose the correct option",testRes:"Your level",startLvl:"Start at this level",
+soon:"This level is coming soon! 🚀",
+learn:"Learn",learnD:"Meet new words and phrases",choose:"Find the word",chooseD:"Pick the English word",listen:"Listen & find",listenD:"Listen and pick the right answer",spell:"Spell it",spellD:"Build the word from letters",
+meaning:"Find the meaning",meaningD:"Listen and pick the translation",build:"Build the sentence",buildD:"Put the words in order",
+qChoose:"What is this in English?",qListen:"Listen and pick the right answer",qSpell:"Build the word",qMeaning:"What does this mean?",qBuild:"Put the words in the right order",
 good:["Great job!","Awesome!","Well done!","Perfect!"],bad:"Not quite",right:"Correct answer:",next:"Continue",check:"Check",clear:"Clear",
 listenBtn:"Listen",practice:"Practice",prev:"Back",nextW:"Next",
 resTitle:["Keep trying!","Good!","Excellent!"],correct:"Correct",xp:"XP",again:"Play again",toTopic:"Back to topic",home:"Home",
 install:"Install the app",iosHint:"Tap Share ⬆️ at the bottom, then choose “Add to Home Screen”.",gotIt:"Got it",
 phone:"Development Academy · +998 33 224 22 42",tap:"Tap to listen"}};
-
-/* ---------- Mavzular: [inglizcha, rasm, o'zbekcha, ruscha] ---------- */
-const TOPICS=[
-{id:"colors",ic:"🎨",n:{uz:"Ranglar",ru:"Цвета",en:"Colors"},w:[["red","🔴","qizil","красный"],["blue","🔵","ko’k","синий"],["green","🟢","yashil","зелёный"],["yellow","🟡","sariq","жёлтый"],["black","⚫","qora","чёрный"],["white","⚪","oq","белый"],["orange","🟠","to’q sariq","оранжевый"],["purple","🟣","binafsha","фиолетовый"],["brown","🟤","jigarrang","коричневый"]]},
-{id:"numbers",ic:"🔢",n:{uz:"Sonlar",ru:"Числа",en:"Numbers"},w:[["one","#1","bir","один"],["two","#2","ikki","два"],["three","#3","uch","три"],["four","#4","to’rt","четыре"],["five","#5","besh","пять"],["six","#6","olti","шесть"],["seven","#7","yetti","семь"],["eight","#8","sakkiz","восемь"],["nine","#9","to’qqiz","девять"],["ten","#10","o’n","десять"]]},
-{id:"animals",ic:"🐾",n:{uz:"Hayvonlar",ru:"Животные",en:"Animals"},w:[["cat","🐱","mushuk","кошка"],["dog","🐶","it","собака"],["cow","🐮","sigir","корова"],["horse","🐴","ot","лошадь"],["bird","🐦","qush","птица"],["fish","🐟","baliq","рыба"],["lion","🦁","sher","лев"],["rabbit","🐰","quyon","кролик"],["sheep","🐑","qo’y","овца"],["monkey","🐵","maymun","обезьяна"]]},
-{id:"fruits",ic:"🍎",n:{uz:"Mevalar",ru:"Фрукты",en:"Fruits"},w:[["apple","🍎","olma","яблоко"],["banana","🍌","banan","банан"],["grapes","🍇","uzum","виноград"],["melon","🍈","qovun","дыня"],["watermelon","🍉","tarvuz","арбуз"],["pear","🍐","nok","груша"],["cherry","🍒","olcha","вишня"],["lemon","🍋","limon","лимон"],["peach","🍑","shaftoli","персик"],["strawberry","🍓","qulupnay","клубника"]]},
-{id:"food",ic:"🍞",n:{uz:"Ovqatlar",ru:"Еда",en:"Food"},w:[["bread","🍞","non","хлеб"],["milk","🥛","sut","молоко"],["water","💧","suv","вода"],["tea","🍵","choy","чай"],["egg","🥚","tuxum","яйцо"],["cheese","🧀","pishloq","сыр"],["cake","🎂","tort","торт"],["rice","🍚","guruch","рис"]]},
-{id:"family",ic:"👨‍👩‍👧",n:{uz:"Oila",ru:"Семья",en:"Family"},w:[["mother","👩","ona","мама"],["father","👨","ota","папа"],["sister","👧","opa / singil","сестра"],["brother","👦","aka / uka","брат"],["grandmother","👵","buvi","бабушка"],["grandfather","👴","bobo","дедушка"],["baby","👶","chaqaloq","малыш"],["family","👨‍👩‍👧","oila","семья"]]},
-{id:"body",ic:"✋",n:{uz:"Tana a’zolari",ru:"Части тела",en:"Body"},w:[["eye","👁️","ko’z","глаз"],["ear","👂","quloq","ухо"],["nose","👃","burun","нос"],["mouth","👄","og’iz","рот"],["hand","✋","qo’l","рука"],["foot","🦶","oyoq","нога"],["tooth","🦷","tish","зуб"]]},
-{id:"school",ic:"🎒",n:{uz:"Maktab",ru:"Школа",en:"School"},w:[["book","📖","kitob","книга"],["pen","🖊️","ruchka","ручка"],["pencil","✏️","qalam","карандаш"],["bag","🎒","sumka","рюкзак"],["ruler","📏","chizg’ich","линейка"],["scissors","✂️","qaychi","ножницы"],["teacher","🧑‍🏫","o’qituvchi","учитель"],["school","🏫","maktab","школа"],["notebook","📓","daftar","тетрадь"]]}
-];
-const MODES=[["learn","📖","#FFF0B3"],["choose","🖼️","#FFE0DF"],["listen","🎧","#E3E1FF"],["spell","🔤","#DDF6EA"]];
+const LVL_ORDER=["A1","A2","B1","B2","C1","C2"];
+const LVL_NAME={A1:["Boshlang’ich","Начальный","Beginner"],A2:["Elementar","Элементарный","Elementary"],B1:["O’rta","Средний","Intermediate"],B2:["O’rtadan yuqori","Выше среднего","Upper-intermediate"],C1:["Yuqori","Продвинутый","Advanced"],C2:["Mukammal","В совершенстве","Proficient"]};
+const MODES={w:[["learn","📖","#FFF0B3"],["choose","🖼️","#FFE0DF"],["listen","🎧","#E3E1FF"],["spell","🔤","#DDF6EA"]],
+             p:[["learn","📖","#FFF0B3"],["meaning","💡","#FFE0DF"],["listen","🎧","#E3E1FF"],["build","🧩","#DDF6EA"]]};
 
 /* ---------- Saqlash ---------- */
 const KEY="da_english_v1";
-const S=Object.assign({lang:"uz",name:"",xp:0,stars:{},learned:{}},JSON.parse(localStorage.getItem(KEY)||"{}"));
+const S=Object.assign({lang:"uz",name:"",xp:0,stars:{},learned:{},level:""},JSON.parse(localStorage.getItem(KEY)||"{}"));
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const t=k=>T[S.lang][k];
+const li=()=>({uz:0,ru:1,en:2}[S.lang]);
 const $=s=>document.querySelector(s);
 const app=$("#app");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const pic=(p,cls="")=>p[0]==="#"?`<span class="num ${cls}">${p.slice(1)}</span>`:p;
-const tr=w=>S.lang==="ru"?w[3]:S.lang==="uz"?w[2]:"";
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+const pic=(p,cls="")=>!p?"":p[0]==="#"?`<span class="num ${cls}">${p.slice(1)}</span>`:p;
+const tr=w=>S.lang==="ru"?w[2]:S.lang==="uz"?w[1]:"";       /* tarjima (EN rejimida ko'rsatilmaydi) */
+const trq=w=>S.lang==="ru"?w[2]:w[1];                       /* mashq uchun tarjima (EN rejimida — o'zbekcha) */
 const starStr=n=>[0,1,2].map(i=>i<n?"★":`<span class="off">★</span>`).join("");
-const topicStars=id=>["choose","listen","spell"].reduce((a,m)=>a+((S.stars[id]||{})[m]||0),0);
+const topicsOf=l=>(window.LEVELS[l]||[]);
+const findTopic=(l,id)=>topicsOf(l).find(x=>x.id===id);
+const skey=(l,id)=>l+":"+id;
+const practiceModes=tp=>MODES[tp.kind].slice(1).map(m=>m[0]);
+const topicStars=(l,tp)=>practiceModes(tp).reduce((a,m)=>a+((S.stars[skey(l,tp.id)]||{})[m]||0),0);
+const hasPics=tp=>tp.items.every(x=>x[3]);
+const lvlCount=l=>{const tp=topicsOf(l),c=k=>tp.filter(x=>x.kind===k).reduce((a,x)=>a+x.items.length,0);return `${c("w")} ${t("words")} · ${c("p")} ${t("phrases")}`};
 
-/* ---------- Ovoz ---------- */
+/* ---------- Ovoz: so'zlar va gaplar — Ava, maqtovlar — Ana ---------- */
 let voice=null;
 function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
  voice=vs.find(v=>/Samantha|Google US English|Jenny|Aria|Ava|Allison/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs[0]||null}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-/* Yozib olingan ovozlar: so'zlar — Ava, maqtovlar — Ana */
+function ttsSay(text){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.85;if(voice)u.voice=voice;speechSynthesis.speak(u)}
 const player=new Audio();let seq=0;
 function playSeq(srcs,fallback){const my=++seq;let i=0;if("speechSynthesis" in window)speechSynthesis.cancel();
  const next=()=>{if(my!==seq||i>=srcs.length)return;const src=srcs[i++];player.src=src;player.onended=next;
   player.onerror=()=>{if(my!==seq)return;if(fallback&&src.indexOf("/w/")>0)ttsSay(fallback);next()};
   const pr=player.play();if(pr)pr.catch(()=>{})};
  next()}
-const say=w=>playSeq([`audio/w/${w}.mp3`],w);
-const praise=w=>playSeq([`audio/p/good${1+(Math.random()*5|0)}.mp3`,`audio/w/${w}.mp3`],w);
-function ttsSay(text){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.8;if(voice)u.voice=voice;speechSynthesis.speak(u)}
+const say=en=>playSeq([`audio/w/${slug(en)}.mp3`],en);
+const praise=en=>playSeq([`audio/p/good${1+(Math.random()*5|0)}.mp3`,`audio/w/${slug(en)}.mp3`],en);
 let AC=null;
 function tone(freqs,type="sine",dur=.12){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let t0=AC.currentTime;
  freqs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.18,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+dur+.02);t0+=dur*.9})}catch(e){}}
@@ -217,101 +254,159 @@ function confetti(){const c=$("#cf"),x=c.getContext("2d");c.width=innerWidth;c.h
  let f=0;(function loop(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
  if(++f<200)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height)})()}
 
-/* ---------- Ekranlar ---------- */
+/* ---------- Umumiy qismlar ---------- */
 function setLang(l){S.lang=l;save();document.documentElement.lang=l;route()}
+function setLevel(l){S.level=l;save();go("#")}
 function topBar(){return `<div class="top"><img src="img/logo.svg" alt="DA"><div class="brand"><b>English Start</b><small>Development Academy</small></div>
  <div class="chip">⭐ ${S.xp}</div>
  <div class="langs">${["uz","ru","en"].map(l=>`<button class="${S.lang===l?"on":""}" onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join("")}</div></div>`}
+const footer=()=>`<div class="footer">${t("phone")}</div>`;
 
+/* ---------- Bosh sahifa ---------- */
 function home(){
  if(!S.name)return askName();
+ if(!S.level)return pickLevel();
+ const L=S.level,tps=topicsOf(L),W=tps.filter(x=>x.kind==="w"),P=tps.filter(x=>x.kind==="p");
+ const card=tp=>{const st=topicStars(L,tp),pct=Math.round(st/9*100);
+  return `<button class="card" onclick="go('#t/${L}/${tp.id}')"><div class="ic">${tp.ic}</div><div class="nm">${tp.n[S.lang]}</div>
+  <div class="bar"><i style="width:${pct}%"></i></div><div class="meta"><span>${tp.items.length} ${t(tp.kind==="w"?"words":"phrases")}</span><span class="stars">${st}/9 ★</span></div></button>`};
  app.innerHTML=topBar()+`<div class="fade">
  <div class="hero"><div class="big">👋</div><div><h1>${t("hi")}, ${esc(S.name)}!</h1><p>${t("sub")}</p></div></div>
- ${installBtn()}<h2 class="sec">${t("topics")}</h2>
- <div class="grid">${TOPICS.map(tp=>{const st=topicStars(tp.id),pct=Math.round(st/9*100);
-  return `<button class="card" onclick="go('#t/${tp.id}')"><div class="ic">${tp.ic}</div><div class="nm">${tp.n[S.lang]}</div>
-  <div class="bar"><i style="width:${pct}%"></i></div><div class="meta"><span>${tp.w.length} ${t("words")}</span><span class="stars">${st}/9 ★</span></div></button>`}).join("")}</div>
- <div class="footer">${t("phone")}</div></div>`}
+ ${installBtn()}
+ <div class="lvhead"><h2 class="sec" style="margin:0">${t("level")}: ${L}</h2><small>${LVL_NAME[L][li()]}</small></div>
+ <div class="lvls">${LVL_ORDER.map(l=>`<button class="lv ${l===L?"on":""}" onclick="setLevel('${l}')">${l}</button>`).join("")}</div>
+ <button class="testb" onclick="go('#test')">${t("testBtn")}</button>
+ ${tps.length?`${W.length?`<h2 class="sec">${t("secW")}</h2><div class="grid">${W.map(card).join("")}</div>`:""}
+ ${P.length?`<h2 class="sec" style="margin-top:22px">${t("secP")}</h2><div class="grid">${P.map(card).join("")}</div>`:""}`
+ :`<div class="soon">${t("soon")}</div>`}
+ ${footer()}</div>`}
 
 function askName(){
  app.innerHTML=topBar()+`<div class="fade"><div class="hero"><div class="big">🚀</div><div><h1>English Start</h1><p>${t("sub")}</p></div></div>
  <div class="name"><h2>${t("askName")}</h2><input id="nm" maxlength="20" placeholder="${t("namePh")}" autocomplete="off"><button class="btn" id="go">${t("start")}</button></div>
- <div class="footer">${t("phone")}</div></div>`;
+ ${footer()}</div>`;
  const i=$("#nm"),b=$("#go"),ok=()=>{const v=i.value.trim();if(!v)return i.focus();S.name=v;save();playSeq(["audio/p/hello.mp3"]);home()};
  b.onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok()}}
 
-function topic(id){const tp=TOPICS.find(x=>x.id===id);if(!tp)return go("#");
- const st=S.stars[id]||{};
- app.innerHTML=`<div class="fade"><div class="head"><button class="back" onclick="go('#')">←</button><h2>${tp.ic} ${tp.n[S.lang]}</h2><div class="chip">⭐ ${S.xp}</div></div>
- <div class="modes">${MODES.map(([m,ic,bg])=>`<button class="mode" onclick="go('#${m}/${id}')"><div class="mi" style="background:${bg}">${ic}</div>
- <div class="mt"><b>${t(m)}</b><span>${t(m+"D")}</span></div>${m==="learn"?(S.learned[id]?'<span style="font-size:22px">✅</span>':""):`<span class="stars">${starStr(st[m]||0)}</span>`}</button>`).join("")}</div></div>`}
+function pickLevel(){
+ app.innerHTML=topBar()+`<div class="fade"><h1 style="font-size:26px;margin-top:8px">${t("pickLevel")}</h1><p style="color:var(--muted);margin:4px 0 0">${t("pickSub")}</p>
+ <div class="lvcards">${LVL_ORDER.map(l=>`<button class="lvc" onclick="setLevel('${l}')"><div class="bd">${l}</div><div><b>${LVL_NAME[l][li()]}</b><span>${topicsOf(l).length?lvlCount(l):t("soon")}</span></div></button>`).join("")}</div>
+ <button class="testb" onclick="go('#test')">${t("testBtn")}</button>${footer()}</div>`}
 
-/* O'rganish (kartochkalar) */
-function learn(id){const tp=TOPICS.find(x=>x.id===id);let i=0;
- const draw=()=>{const w=tp.w[i];
-  app.innerHTML=`<div class="fade"><div class="head"><button class="back" onclick="go('#t/${id}')">←</button><div class="bar"><i style="width:${(i+1)/tp.w.length*100}%"></i></div></div>
-  <div class="learn"><div class="pic">${pic(w[1])}</div><div class="w">${w[0]}</div>${tr(w)?`<div class="tr">${tr(w)}</div>`:""}
+/* ---------- Mavzu sahifasi ---------- */
+function topic(L,id){const tp=findTopic(L,id);if(!tp)return go("#");
+ const st=S.stars[skey(L,id)]||{};
+ app.innerHTML=`<div class="fade"><div class="head"><button class="back" onclick="go('#')">←</button><h2>${tp.ic} ${tp.n[S.lang]}</h2><div class="chip">${L}</div></div>
+ <div class="modes">${MODES[tp.kind].map(([m,ic,bg])=>`<button class="mode" onclick="go('#${m}/${L}/${id}')"><div class="mi" style="background:${bg}">${ic}</div>
+ <div class="mt"><b>${t(m)}</b><span>${t(m+"D")}</span></div>${m==="learn"?(S.learned[skey(L,id)]?'<span style="font-size:22px">✅</span>':""):`<span class="stars">${starStr(st[m]||0)}</span>`}</button>`).join("")}</div></div>`}
+
+/* ---------- O'rganish (kartochkalar) ---------- */
+function learn(L,id){const tp=findTopic(L,id);if(!tp)return go("#");let i=0;
+ const draw=()=>{const w=tp.items[i],isP=tp.kind==="p";
+  app.innerHTML=`<div class="fade"><div class="head"><button class="back" onclick="go('#t/${L}/${id}')">←</button><div class="bar"><i style="width:${(i+1)/tp.items.length*100}%"></i></div><div class="chip">${i+1}/${tp.items.length}</div></div>
+  <div class="learn">${w[3]?`<div class="pic">${pic(w[3])}</div>`:isP?`<div class="pic" style="font-size:72px">${tp.ic}</div>`:""}<div class="w ${isP||w[0].length>12?"long":""}">${esc(w[0])}</div><div class="tr">${esc(trq(w))}</div>
   <button class="sp" id="sp">🔊 ${t("listenBtn")}</button></div>
-  <div class="dots">${tp.w.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>
+  ${tp.items.length<=12?`<div class="dots">${tp.items.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>`:""}
   <div class="foot row"><button class="btn sec2" id="pv" ${i===0?"disabled":""}>${t("prev")}</button>
-  ${i<tp.w.length-1?`<button class="btn" id="nx">${t("nextW")}</button>`:`<button class="btn green" id="dn">${t("practice")}</button>`}</div></div>`;
+  ${i<tp.items.length-1?`<button class="btn" id="nx">${t("nextW")}</button>`:`<button class="btn green" id="dn">${t("practice")}</button>`}</div></div>`;
   $("#sp").onclick=()=>say(w[0]);say(w[0]);
   $("#pv").onclick=()=>{i--;draw()};
   if($("#nx"))$("#nx").onclick=()=>{i++;draw()};
-  if($("#dn"))$("#dn").onclick=()=>{S.learned[id]=1;save();go("#choose/"+id)}};
+  if($("#dn"))$("#dn").onclick=()=>{S.learned[skey(L,id)]=1;save();go("#"+MODES[tp.kind][1][0]+"/"+L+"/"+id)}};
  draw()}
 
-/* Mashqlar: choose / listen / spell */
-function quiz(mode,id){const tp=TOPICS.find(x=>x.id===id);
- let pool=tp.w;if(mode==="spell"){const sh=tp.w.filter(x=>x[0].length<=7);if(sh.length>=5)pool=sh}
+/* ---------- Mashqlar ---------- */
+function quiz(mode,L,id){const tp=findTopic(L,id);if(!tp)return go("#");
+ let pool=tp.items;
+ if(mode==="spell"){const ok=tp.items.filter(x=>!/[^a-z]/i.test(x[0]));const sh=ok.filter(x=>x[0].length<=7);pool=sh.length>=5?sh:ok}
  const qs=shuffle(pool).slice(0,8);let qi=0,right=0,gained=0;
- const fb=$("#fb");
+ const fb=$("#fb"),pics=hasPics(tp);
  const feedback=(ok,w,next)=>{fb.className="fb show "+(ok?"good":"bad");
   $("#fbH").textContent=ok?t("good")[Math.random()*4|0]:t("bad");
-  $("#fbP").innerHTML=ok?(tr(w)?`${w[0]} — ${tr(w)}`:w[0]):`${t("right")} <b>${w[0]}</b>${tr(w)?" — "+tr(w):""}`;
+  $("#fbP").innerHTML=ok?`${esc(w[0])} — ${esc(trq(w))}`:`${t("right")} <b>${esc(w[0])}</b> — ${esc(trq(w))}`;
   const b=$("#fbB");b.textContent=t("next");b.className="btn "+(ok?"green":"");b.onclick=()=>{fb.className="fb";next()}};
  const answer=(ok,w)=>{if(ok){right++;gained+=10;sfxGood();setTimeout(()=>praise(w[0]),300)}else{sfxBad();setTimeout(()=>say(w[0]),300)}feedback(ok,w,()=>{qi++;qi<qs.length?draw():finish()})};
- const header=()=>`<div class="head"><button class="back" onclick="fbClose();go('#t/${id}')">✕</button><div class="bar"><i style="width:${qi/qs.length*100}%"></i></div><div class="chip">${qi+1}/${qs.length}</div></div>`;
+ const header=()=>`<div class="head"><button class="back" onclick="fbClose();go('#t/${L}/${id}')">✕</button><div class="bar"><i style="width:${qi/qs.length*100}%"></i></div><div class="chip">${qi+1}/${qs.length}</div></div>`;
+ const bindOpts=(opts,w)=>app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.k],ok=o===w;
+   app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(opts[+x.dataset.k]===w)x.classList.add("ok")});
+   if(!ok)b.classList.add("bad");answer(ok,w)});
  const draw=()=>{const w=qs[qi];
-  const others=shuffle(tp.w.filter(x=>x!==w)).slice(0,3),opts=shuffle([w,...others]);
+  const opts=shuffle([w,...shuffle(tp.items.filter(x=>x!==w)).slice(0,3)]);
+  const isP=tp.kind==="p";
   if(mode==="choose"){
-   app.innerHTML=`<div class="q fade">${header()}<div class="prompt">${t("qChoose")}</div><div class="pic">${pic(w[1])}</div>
-   <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${o[0]}</button>`).join("")}</div></div>`;
-  }else if(mode==="listen"){
+   app.innerHTML=`<div class="q fade">${header()}<div class="prompt">${t("qChoose")}</div>
+   ${w[3]?`<div class="pic">${pic(w[3])}</div>`:`<div class="testq">${esc(trq(w))}</div>`}
+   <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o[0])}</button>`).join("")}</div></div>`;
+   return bindOpts(opts,w)}
+  if(mode==="listen"){
+   const asPic=pics&&!isP;
    app.innerHTML=`<div class="q fade">${header()}<div class="prompt">${t("qListen")}</div><div class="say"><button id="sp" title="${t("tap")}">🔊</button></div>
-   <div class="opts">${opts.map((o,k)=>`<button class="opt pic2" data-k="${k}">${pic(o[1])}</button>`).join("")}</div></div>`;
+   <div class="opts ${asPic?"":isP?"one":""}">${opts.map((o,k)=>`<button class="opt ${asPic?"pic2":"txt"}" data-k="${k}">${asPic?pic(o[3]):esc(o[0])}</button>`).join("")}</div></div>`;
    $("#sp").onclick=()=>say(w[0]);setTimeout(()=>say(w[0]),300);
-  }
-  if(mode!=="spell"){
-   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.k],ok=o===w;
-    app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(opts[+x.dataset.k]===w)x.classList.add("ok")});
-    if(!ok)b.classList.add("bad");answer(ok,w)});
-   return}
+   return bindOpts(opts,w)}
+  if(mode==="meaning"){
+   app.innerHTML=`<div class="q fade">${header()}<div class="prompt">${t("qMeaning")}</div><div class="phr">${esc(w[0])}</div>
+   <div class="mini"><button id="sp">🔊 ${t("listenBtn")}</button></div>
+   <div class="opts one">${opts.map((o,k)=>`<button class="opt txt" data-k="${k}">${esc(trq(o))}</button>`).join("")}</div></div>`;
+   $("#sp").onclick=()=>say(w[0]);setTimeout(()=>say(w[0]),300);
+   return bindOpts(opts,w)}
+  if(mode==="build"){
+   const toks=w[0].split(" ");let bank=shuffle(toks.map((c,k)=>({c,k})));
+   if(bank.map(x=>x.c).join(" ")===w[0]&&toks.length>1)bank.reverse();
+   let picked=[];
+   const render=()=>{app.innerHTML=`<div class="q fade">${header()}<div class="prompt">${t("qBuild")}</div>
+    <div class="testq" style="font-size:18px">${esc(trq(w))}</div>
+    <div class="ans">${picked.map((k,p)=>`<button class="chipw" data-p="${p}">${esc(bank[k].c)}</button>`).join("")}</div>
+    <div class="bank">${bank.map((x,k)=>`<button class="chipw ${picked.includes(k)?"used":""}" data-k="${k}">${esc(x.c)}</button>`).join("")}</div>
+    <div class="foot row"><button class="btn sec2" id="cl">${t("clear")}</button><button class="btn" id="ck" ${picked.length<toks.length?"disabled":""}>${t("check")}</button></div></div>`;
+    app.querySelectorAll(".bank .chipw").forEach(b=>b.onclick=()=>{picked.push(+b.dataset.k);tone([520],"sine",.06);render()});
+    app.querySelectorAll(".ans .chipw").forEach(b=>b.onclick=()=>{picked.splice(+b.dataset.p,1);render()});
+    $("#cl").onclick=()=>{picked=[];render()};
+    $("#ck").onclick=()=>{const ok=picked.map(k=>bank[k].c).join(" ")===w[0];
+     app.querySelectorAll("button.chipw,#cl,#ck").forEach(x=>x.disabled=true);answer(ok,w)}};
+   return render()}
   /* spell */
   const letters=w[0].split("");let tiles=shuffle(letters.map((c,k)=>({c,k})));
   if(tiles.map(x=>x.c).join("")===w[0]&&letters.length>1)tiles.reverse();
   let picked=[];
   const render=()=>{app.innerHTML=`<div class="q fade">${header()}<div class="prompt">${t("qSpell")}</div>
-   <div class="pic" style="font-size:90px;margin-bottom:10px">${pic(w[1])}</div>${tr(w)?`<div style="text-align:center;color:var(--muted);margin:-6px 0 14px">${tr(w)}</div>`:""}
+   ${w[3]?`<div class="pic" style="font-size:90px;margin-bottom:10px">${pic(w[3])}</div>`:""}<div style="text-align:center;color:var(--muted);margin:-6px 0 14px">${esc(trq(w))}</div>
    <div class="slots ${letters.length>8?"long":""}">${letters.map((_,k)=>`<div class="slot">${picked[k]!=null?tiles[picked[k]].c:""}</div>`).join("")}</div>
    <div class="tiles">${tiles.map((x,k)=>`<button class="tile ${picked.includes(k)?"used":""}" data-k="${k}">${x.c}</button>`).join("")}</div>
    <div class="foot row"><button class="btn sec2" id="cl">${t("clear")}</button><button class="btn" id="ck" ${picked.length<letters.length?"disabled":""}>${t("check")}</button></div></div>`;
    app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{if(picked.length<letters.length){picked.push(+b.dataset.k);tone([520],"sine",.06);render()}});
    app.querySelectorAll(".slot").forEach((s,k)=>s.onclick=()=>{if(k<picked.length){picked.splice(k,1);render()}});
    $("#cl").onclick=()=>{picked=[];render()};
-   $("#ck").onclick=()=>{const ok=picked.map(k=>tiles[k].c).join("")===w[0];
+   $("#ck").onclick=()=>{const ok=picked.map(k=>tiles[k].c).join("").toLowerCase()===w[0].toLowerCase();
     $("#ck").disabled=true;$("#cl").disabled=true;app.querySelectorAll(".tile").forEach(x=>x.disabled=true);answer(ok,w)}};
   render()};
  const finish=()=>{const mistakes=qs.length-right,stars=mistakes===0?3:mistakes<=2?2:right>0?1:0;
-  S.xp+=gained;S.stars[id]=S.stars[id]||{};S.stars[id][mode]=Math.max(S.stars[id][mode]||0,stars);save();
+  const k=skey(L,id);S.xp+=gained;S.stars[k]=S.stars[k]||{};S.stars[k][mode]=Math.max(S.stars[k][mode]||0,stars);save();
   if(stars===3){confetti();tone([523,659,784,1047],"triangle",.15)}
   setTimeout(()=>playSeq([`audio/p/res${Math.max(0,stars-1)}.mp3`]),stars===3?600:200);
   app.innerHTML=`<div class="res fade"><div class="bigst stars">${starStr(stars)}</div><h1>${t("resTitle")[Math.max(0,stars-1)]}</h1>
   <div class="sum"><div><b>${right}/${qs.length}</b><span>${t("correct")}</span></div><div><b>+${gained}</b><span>${t("xp")}</span></div></div>
-  <button class="btn" onclick="go('#${mode}/${id}')">${t("again")}</button><button class="btn sec2" onclick="go('#t/${id}')">${t("toTopic")}</button>
+  <button class="btn" onclick="go('#${mode}/${L}/${id}')">${t("again")}</button><button class="btn sec2" onclick="go('#t/${L}/${id}')">${t("toTopic")}</button>
   <button class="btn sec2" onclick="go('#')">${t("home")}</button></div>`};
  draw()}
 function fbClose(){$("#fb").className="fb"}
+
+/* ---------- Darajani aniqlash testi ---------- */
+function placement(){const Q=window.PLACEMENT;let qi=0;const res={};
+ const draw=()=>{const [lv,q,opts,ans]=Q[qi];
+  app.innerHTML=`<div class="q fade"><div class="head"><button class="back" onclick="go('#')">✕</button><div class="bar"><i style="width:${qi/Q.length*100}%"></i></div><div class="chip">${qi+1}/${Q.length}</div></div>
+  <div class="prompt">${t("testQ")}</div><div class="testq">${esc(q).replace("___",'<span style="color:var(--r)">_____</span>')}</div>
+  <div class="opts one">${opts.map((o,k)=>`<button class="opt txt" data-k="${k}">${esc(o)}</button>`).join("")}</div></div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,ok=k===ans;res[lv]=(res[lv]||0)+(ok?1:0);
+   app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.k===ans)x.classList.add("ok")});if(!ok)b.classList.add("bad");
+   ok?tone([660,880],"triangle",.09):tone([220],"square",.1);
+   setTimeout(()=>{qi++;qi<Q.length?draw():done()},900)})};
+ const done=()=>{let lvl="A1";for(const l of LVL_ORDER){if((res[l]||0)>=2)lvl=l;else break}
+  confetti();playSeq(["audio/p/res2.mp3"]);
+  app.innerHTML=`<div class="res fade"><p style="font-size:18px;margin:0">${t("testRes")}</p><div class="big-lv">${lvl}</div><h1>${LVL_NAME[lvl][li()]}</h1>
+  <div class="lvls" style="justify-content:center;margin:18px 0 26px">${LVL_ORDER.map(l=>`<span class="lv ${l===lvl?"on":""}" style="min-width:0">${l} ${res[l]||0}/3</span>`).join("")}</div>
+  <button class="btn" onclick="setLevel('${lvl}')">${t("startLvl")}</button><button class="btn sec2" onclick="go('#')">${t("home")}</button></div>`};
+ draw()}
 
 /* ---------- Ilova sifatida o'rnatish ---------- */
 let installEvt=null;
@@ -329,13 +424,15 @@ async function doInstall(){
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 /* ---------- Marshrutlash ---------- */
-function go(h){if(location.hash===h)route();else location.hash=h}
+function go(h){if((location.hash||"#")===h)route();else location.hash=h}
 function route(){fbClose();seq++;player.pause();if("speechSynthesis" in window)speechSynthesis.cancel();scrollTo(0,0);
- const [a,b]=location.hash.slice(1).split("/");
- if(!S.name||!a)return home();
- if(a==="t")return topic(b);
- if(a==="learn")return learn(b);
- if(["choose","listen","spell"].includes(a))return quiz(a,b);
+ const [a,b,c]=location.hash.slice(1).split("/");
+ if(!S.name)return home();
+ if(a==="test")return placement();
+ if(!S.level||!a)return home();
+ if(a==="t")return topic(b,c);
+ if(a==="learn")return learn(b,c);
+ if(["choose","listen","spell","meaning","build"].includes(a))return quiz(a,b,c);
  home()}
 addEventListener("hashchange",route);
 document.documentElement.lang=S.lang;
