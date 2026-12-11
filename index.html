@@ -182,7 +182,16 @@ let voice=null;
 function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
  voice=vs.find(v=>/Samantha|Google US English|Jenny|Aria|Ava|Allison/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs[0]||null}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(text){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.8;if(voice)u.voice=voice;speechSynthesis.speak(u)}
+/* Yozib olingan ovozlar: so'zlar — Ava, maqtovlar — Ana */
+const player=new Audio();let seq=0;
+function playSeq(srcs,fallback){const my=++seq;let i=0;if("speechSynthesis" in window)speechSynthesis.cancel();
+ const next=()=>{if(my!==seq||i>=srcs.length)return;const src=srcs[i++];player.src=src;player.onended=next;
+  player.onerror=()=>{if(my!==seq)return;if(fallback&&src.indexOf("/w/")>0)ttsSay(fallback);next()};
+  const pr=player.play();if(pr)pr.catch(()=>{})};
+ next()}
+const say=w=>playSeq([`audio/w/${w}.mp3`],w);
+const praise=w=>playSeq([`audio/p/good${1+(Math.random()*5|0)}.mp3`,`audio/w/${w}.mp3`],w);
+function ttsSay(text){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.8;if(voice)u.voice=voice;speechSynthesis.speak(u)}
 let AC=null;
 function tone(freqs,type="sine",dur=.12){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let t0=AC.currentTime;
  freqs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.18,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+dur+.02);t0+=dur*.9})}catch(e){}}
@@ -216,7 +225,7 @@ function askName(){
  app.innerHTML=topBar()+`<div class="fade"><div class="hero"><div class="big">🚀</div><div><h1>English Start</h1><p>${t("sub")}</p></div></div>
  <div class="name"><h2>${t("askName")}</h2><input id="nm" maxlength="20" placeholder="${t("namePh")}" autocomplete="off"><button class="btn" id="go">${t("start")}</button></div>
  <div class="footer">${t("phone")}</div></div>`;
- const i=$("#nm"),b=$("#go"),ok=()=>{const v=i.value.trim();if(!v)return i.focus();S.name=v;save();say("Hello, "+v+"!");home()};
+ const i=$("#nm"),b=$("#go"),ok=()=>{const v=i.value.trim();if(!v)return i.focus();S.name=v;save();playSeq(["audio/p/hello.mp3"]);home()};
  b.onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok()}}
 
 function topic(id){const tp=TOPICS.find(x=>x.id===id);if(!tp)return go("#");
@@ -249,7 +258,7 @@ function quiz(mode,id){const tp=TOPICS.find(x=>x.id===id);
   $("#fbH").textContent=ok?t("good")[Math.random()*4|0]:t("bad");
   $("#fbP").innerHTML=ok?(tr(w)?`${w[0]} — ${tr(w)}`:w[0]):`${t("right")} <b>${w[0]}</b>${tr(w)?" — "+tr(w):""}`;
   const b=$("#fbB");b.textContent=t("next");b.className="btn "+(ok?"green":"");b.onclick=()=>{fb.className="fb";next()}};
- const answer=(ok,w)=>{if(ok){right++;gained+=10;sfxGood()}else sfxBad();setTimeout(()=>say(w[0]),250);feedback(ok,w,()=>{qi++;qi<qs.length?draw():finish()})};
+ const answer=(ok,w)=>{if(ok){right++;gained+=10;sfxGood();setTimeout(()=>praise(w[0]),300)}else{sfxBad();setTimeout(()=>say(w[0]),300)}feedback(ok,w,()=>{qi++;qi<qs.length?draw():finish()})};
  const header=()=>`<div class="head"><button class="back" onclick="fbClose();go('#t/${id}')">✕</button><div class="bar"><i style="width:${qi/qs.length*100}%"></i></div><div class="chip">${qi+1}/${qs.length}</div></div>`;
  const draw=()=>{const w=qs[qi];
   const others=shuffle(tp.w.filter(x=>x!==w)).slice(0,3),opts=shuffle([w,...others]);
@@ -284,6 +293,7 @@ function quiz(mode,id){const tp=TOPICS.find(x=>x.id===id);
  const finish=()=>{const mistakes=qs.length-right,stars=mistakes===0?3:mistakes<=2?2:right>0?1:0;
   S.xp+=gained;S.stars[id]=S.stars[id]||{};S.stars[id][mode]=Math.max(S.stars[id][mode]||0,stars);save();
   if(stars===3){confetti();tone([523,659,784,1047],"triangle",.15)}
+  setTimeout(()=>playSeq([`audio/p/res${Math.max(0,stars-1)}.mp3`]),stars===3?600:200);
   app.innerHTML=`<div class="res fade"><div class="bigst stars">${starStr(stars)}</div><h1>${t("resTitle")[Math.max(0,stars-1)]}</h1>
   <div class="sum"><div><b>${right}/${qs.length}</b><span>${t("correct")}</span></div><div><b>+${gained}</b><span>${t("xp")}</span></div></div>
   <button class="btn" onclick="go('#${mode}/${id}')">${t("again")}</button><button class="btn sec2" onclick="go('#t/${id}')">${t("toTopic")}</button>
@@ -293,7 +303,7 @@ function fbClose(){$("#fb").className="fb"}
 
 /* ---------- Marshrutlash ---------- */
 function go(h){if(location.hash===h)route();else location.hash=h}
-function route(){fbClose();if("speechSynthesis" in window)speechSynthesis.cancel();scrollTo(0,0);
+function route(){fbClose();seq++;player.pause();if("speechSynthesis" in window)speechSynthesis.cancel();scrollTo(0,0);
  const [a,b]=location.hash.slice(1).split("/");
  if(!S.name||!a)return home();
  if(a==="t")return topic(b);
